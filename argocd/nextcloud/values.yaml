@@ -1,5 +1,5 @@
 image:
-  tag: '35.0.2'
+  tag: '35'
 
 ingress:
   enabled: true
