@@ -1,4 +1,5 @@
 {{- range .Values.applications }}
+{{- $app := . }}
 {{- $config := $.Values.config -}}
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -12,31 +13,46 @@ spec:
   destination:
     namespace: {{ .namespace | default .name | quote }}
     server: {{ $config.spec.destination.server | quote }}
-  {{- if .sources }}
   sources:
-    {{- toYaml .sources | nindent 4 }}
-    {{- if not .helm }}
+    {{- if and .sources .sources.helm }}
+    - repoURL: {{ .sources.helm.repoURL | quote }}
+      chart: {{ .sources.helm.chart | quote }}
+      targetRevision: {{ .sources.helm.targetRevision | quote }}
+      {{- if .sources.helm.valueFiles }}
       helm:
         valueFiles:
-        - $values/argocd/{{ .name }}/values.yaml
-    {{- end }}
-    - repoURL: 'http://gitea-http.gitea.svc:3000/gitea_admin/homelab-gitops.git'
-      targetRevision: HEAD
+          {{- range .sources.helm.valueFiles }}
+          - $values/argocd/{{ $app.name }}/{{ . }}
+          {{- end }}
+      {{- end }}
+      {{- if .sources.helm.valueFiles }}
+    - repoURL: {{ $config.spec.manifestsSource.repoURL | quote }}
+      targetRevision: {{ $config.spec.manifestsSource.targetRevision | quote }}
       ref: values
-  {{- else }}
-  source:
-    path: {{ .path | default .name | quote }}
-    repoURL: {{ $config.spec.source.repoURL }}
-    targetRevision: {{ $config.spec.source.targetRevision }}
-    {{- with .tool }}
-    {{- . | toYaml | nindent 4 }}
+      {{- end }}
     {{- end }}
-  {{- end }}
+    {{- if and .sources .sources.manifests .sources.manifests.enabled }}
+    - repoURL: {{ $config.spec.manifestsSource.repoURL | quote }}
+      targetRevision: {{ $config.spec.manifestsSource.targetRevision | quote }}
+        {{- if .sources.manifests.path }}
+      path: {{ .sources.manifests.path | quote }}
+        {{- else }}
+      path: "argocd/{{ $app.name }}"
+        {{- end }}
+    {{- end }}
+    {{- if not .sources }}
+    - repoURL: {{ $config.spec.manifestsSource.repoURL | quote }}
+      targetRevision: {{ $config.spec.manifestsSource.targetRevision | quote }}
+      path: {{ printf "argocd/%s" $app.name | quote }}
+    {{- end }}
   syncPolicy:
     syncOptions:
       - CreateNamespace=true
+      {{- if .serverSideApply }}
+      - ServerSideApply=true
+      {{- end }}
     automated:
       prune: true
       selfHeal: true
 ---
-{{ end -}}
+{{- end }}

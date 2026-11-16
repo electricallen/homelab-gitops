@@ -21,7 +21,8 @@
     },
     "ghcr.io/devcontainers-extra/features/kubectx-kubens:1": {
       "version": "latest"
-    }
+    },
+    "ghcr.io/ZEISS/devcontainer-features/k9s:1": {}
   },
   "remoteUser": "vscode",
   "customizations": {

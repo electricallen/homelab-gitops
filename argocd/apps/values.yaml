@@ -2,7 +2,7 @@ config:
   spec:
     destination:
       server: https://kubernetes.default.svc
-    source:
+    manifestsSource:
       repoURL: http://gitea-http.gitea.svc:3000/gitea_admin/homelab-gitops.git
       targetRevision: HEAD
     syncPolicy:
@@ -14,83 +14,117 @@ config:
         selfHeal: true
 
 applications:
-# Raw manifests or local Helm charts
-  - name: longhorn-manifests
-    namespace: longhorn-system 
-    path: argocd/longhorn
-  - name: external-secrets-manifests
-    namespace: vaultwarden
-    path: argocd/external-secrets
-  - name: nextcloud-manifests
-    namespace: nextcloud
-    path: argocd/nextcloud
-  - name: jenkins-manifests
-    namespace: jenkins
-    path: argocd/jenkins
-  - name: harbor-manifests
-    namespace: harbor
-    path: argocd/harbor
-  - name: metallb-manifests
-    namespace: metallb-system
-    path: argocd/metallb
-# External Helm chart + Local values; specifying `sources` will create a multi-source application 
-#   https://argo-cd.readthedocs.io/en/latest/user-guide/multiple_sources/
   - name: argocd
     sources:
-      - repoURL: 'https://argoproj.github.io/argo-helm'
+      helm:
+        repoURL: 'https://argoproj.github.io/argo-helm'
         chart: argo-cd
         targetRevision: 10.10.5
+        valueFiles:
+          - values.yaml
   - name: cert-manager
     sources:
-      - repoURL: 'https://charts.jetstack.io'
+      helm:
+        repoURL: 'https://charts.jetstack.io'
         chart: cert-manager
         targetRevision: 'v1.18.2'
-      - repoURL: 'http://gitea-http.gitea.svc:3000/gitea_admin/homelab-gitops.git'
-        targetRevision: HEAD
-        path: argocd/cert-manager
+        valueFiles:
+          - values.yaml
+      manifests: 
+        enabled: true
   - name: gitea
+    serverSideApply: true
     sources:
-      - repoURL: 'https://dl.gitea.com/charts/'
+      helm:
+        repoURL: 'https://dl.gitea.com/charts/'
         chart: gitea
-        targetRevision: 12.5.0
+        targetRevision: 12.7.0 # Must match image version
+        valueFiles:
+          - values.yaml
+      manifests: 
+        enabled: true
   - name: longhorn
     namespace: longhorn-system
     sources:
-      - repoURL: 'https://charts.longhorn.io'
+      helm:
+        repoURL: 'https://charts.longhorn.io'
         chart: longhorn
         targetRevision: 1.9.1
+        valueFiles:
+          - values.yaml
+      manifests:
+        enabled: true
   - name: external-secrets
+    serverSideApply: true
     sources:
-      - repoURL: 'https://charts.external-secrets.io'
+      helm:
+        repoURL: 'https://charts.external-secrets.io'
         chart: external-secrets
         targetRevision: 0.19.0
+      manifests:
+        enabled: true
   - name: vaultwarden
     sources:
-      - repoURL: 'https://guerzon.github.io/vaultwarden'
+      helm:
+        repoURL: 'https://guerzon.github.io/vaultwarden'
         chart: vaultwarden
         targetRevision: 0.32.4
+        valueFiles:
+          - values.yaml
+      manifests: 
+        enabled: true
   - name: nextcloud
     sources:
-      - repoURL: 'https://nextcloud.github.io/helm'
+      helm:
+        repoURL: 'https://nextcloud.github.io/helm'
         chart: nextcloud
         targetRevision: 7.0.0
+        valueFiles:
+          - values.yaml
+      manifests:
+        enabled: true
   - name: ignition
-    sources: 
-      - repoURL: 'https://electricallen.github.io/ignition-helm'
+    sources:
+      helm:
+        repoURL: 'https://electricallen.github.io/ignition-helm'
         chart: ignition
         targetRevision: 0.1.10
+        valueFiles:
+          - values.yaml
+      manifests: 
+        enabled: true
   - name: jenkins
     sources:
-      - repoURL: 'https://charts.jenkins.io'
+      helm:
+        repoURL: 'https://charts.jenkins.io'
         chart: jenkins
         targetRevision: 5.9.26
+        valueFiles:
+          - values.yaml
+      manifests:
+        enabled: true
   - name: harbor
     sources:
-      - repoURL: 'https://helm.goharbor.io'
+      helm:
+        repoURL: 'https://helm.goharbor.io'
         chart: harbor
         targetRevision: 1.19.1
+        valueFiles:
+          - values.yaml
+      manifests:
+        enabled: true
   - name: metallb
     sources:
-      - repoURL: 'https://metallb.github.io/metallb'
+      helm:
+        repoURL: 'https://metallb.github.io/metallb'
         chart: metallb
-        targetRevision: 0.16.1 
+        targetRevision: 0.16.1
+        valueFiles:
+          - values.yaml
+      manifests: 
+        enabled: true
+  - name: traefik
+    namespace: kube-system
+    sources:
+      manifests:
+        enabled: true

@@ -24,6 +24,11 @@
       "version": "1.3.1",
       "resolved": "ghcr.io/devcontainers/features/kubectl-helm-minikube@sha256:bbe8adf6b37fff8c67412ab0a4579f4c2f30bbaba1d9a5cebd9e38bade54025b",
       "integrity": "sha256:bbe8adf6b37fff8c67412ab0a4579f4c2f30bbaba1d9a5cebd9e38bade54025b"
+    },
+    "ghcr.io/ZEISS/devcontainer-features/k9s:1": {
+      "version": "1.0.0",
+      "resolved": "ghcr.io/zeiss/devcontainer-features/k9s@sha256:e53ff39c4ab8ab57c73bd22f503de90c19fbe6272fdb3f2b45892c794cd8c5ff",
+      "integrity": "sha256:e53ff39c4ab8ab57c73bd22f503de90c19fbe6272fdb3f2b45892c794cd8c5ff"
     }
   }
 }
