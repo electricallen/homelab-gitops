@@ -15,9 +15,6 @@ config:
 
 applications:
 # Raw manifests or local Helm charts
-  - name: cert-manager-manifests
-    namespace: cert-manager
-    path: argocd/cert-manager
   - name: longhorn-manifests
     namespace: longhorn-system 
     path: argocd/longhorn
@@ -48,6 +45,9 @@ applications:
       - repoURL: 'https://charts.jetstack.io'
         chart: cert-manager
         targetRevision: 'v1.18.2'
+      - repoURL: 'http://gitea-http.gitea.svc:3000/gitea_admin/homelab-gitops.git'
+        targetRevision: HEAD
+        path: argocd/cert-manager
   - name: gitea
     sources:
       - repoURL: 'https://dl.gitea.com/charts/'
