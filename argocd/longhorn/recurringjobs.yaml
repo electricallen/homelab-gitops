@@ -1,0 +1,39 @@
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: daily-snapshots
+  namespace: longhorn-system
+spec:
+  cron: "0 2 * * *" # Every day at 2am
+  task: "backup"
+  groups:
+  - default
+  retain: 5
+  concurrency: 2
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: monthly-snapshots
+  namespace: longhorn-system
+spec:
+  cron: "0 4 1 * *" # On the first of every month at 4am
+  task: "backup"
+  groups:
+  - default
+  retain: 2
+  concurrency: 2
+--- 
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: six-monthly-snapshot
+  namespace: longhorn-system
+spec:
+  cron: "0 12 15 */6 *" # Every 6 months on the 15th at 12pm
+  task: "backup"
+  groups:
+  - default
+  retain: 2
+  concurrency: 2

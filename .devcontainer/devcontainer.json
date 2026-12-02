@@ -21,7 +21,8 @@
     },
     "ghcr.io/devcontainers-extra/features/kubectx-kubens:1": {
       "version": "latest"
-    }
+    },
+    "ghcr.io/ZEISS/devcontainer-features/k9s:1": {}
   },
   "remoteUser": "vscode",
   "customizations": {
@@ -50,7 +51,8 @@
     "source=${localEnv:HOME}/.kube,target=/home/vscode/.kube,type=bind"
   ],
   "containerEnv": {
-    "KUBECONFIG": "/home/vscode/.kube/config"
+    "KUBECONFIG": "/home/vscode/.kube/config",
+    "SSH_AUTH_SOCK": "\\\\.\\pipe\\openssh-ssh-agent"
   },
   "postCreateCommand": "bash .devcontainer/post-create.sh"
 }
