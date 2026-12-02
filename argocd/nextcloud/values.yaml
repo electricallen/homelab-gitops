@@ -26,6 +26,9 @@ nextcloud:
     # smtpUsernameKey: smtp-username
     # smtpPasswordKey: smtp-password
     # smtpHostKey: smtp-host
+  extraEnv:
+    - name: OVERWRITEPROTOCOL
+      value: "https"
 
 cronjob:
   enabled: true
